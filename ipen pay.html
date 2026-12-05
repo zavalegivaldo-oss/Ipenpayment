@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EPEN CODE - Pagamento</title>
+
+<style>
+:root {
+  --blue: #0d47a1;
+  --blue-mid: #1976d2;
+  --light-blue: #e3f2fd;
+  --green: #2e7d32;
+  --green-dark: #1b5e20;
+  --bg: #eef3f8;
+  --white: #ffffff;
+  --dark: #0f172a;
+  --muted: #64748b;
+  --border: #cbd5e1;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+body {
+  background: radial-gradient(circle at top, #dbeafe 0%, var(--bg) 55%);
+  color: var(--dark);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+}
+
+.card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--white);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(13, 71, 161, 0.14);
+  border: 1px solid rgba(25, 118, 210, 0.12);
+}
+
+.header {
+  background: linear-gradient(135deg, #0a3882 0%, #0d47a1 55%, #1976d2 100%);
+  color: var(--white);
+  padding: 24px 20px;
+  text-align: center;
+}
+
+.header h1 {
+  font-size: 26px;
+  letter-spacing: 2px;
+  font-weight: 800;
+}
+
+.header p {
+  margin-top: 6px;
+  font-size: 13px;
+  opacity: 0.92;
+}
+
+.content {
+  padding: 24px 20px;
+}
+
+.step {
+  display: none;
+  animation: fadeIn 0.25s ease;
+}
+
+.step.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.info {
+  background: var(--light-blue);
+  color: var(--blue);
+  padding: 13px 14px;
+  border-left: 4px solid var(--blue-mid);
+  border-radius: 10px;
+  margin-bottom: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 7px;
+}
+
+input {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 11px;
+  font-size: 16px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--blue-mid);
+  box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.15);
+}
+
+.btn {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.btn:active:not(:disabled):not(.disabled) {
+  transform: scale(0.985);
+}
+
+.disabled {
+  background: #cbd5e1;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.green {
+  background: linear-gradient(135deg, var(--green), var(--green-dark));
+  color: var(--white);
+  box-shadow: 0 8px 18px rgba(46, 125, 50, 0.25);
+}
+
+.blue {
+  background: linear-gradient(135deg, #1565c0, #1976d2);
+  color: var(--white);
+  margin-bottom: 12px;
+  box-shadow: 0 8px 18px rgba(25, 118, 210, 0.22);
+}
+
+.methods {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.method {
+  background: var(--white);
+  border: 2px solid #dbeafe;
+  color: var(--blue);
+  padding: 18px 12px;
+  border-radius: 14px;
+  font-weight: 800;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.method:hover {
+  border-color: var(--blue-mid);
+  background: #f8fbff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(13, 71, 161, 0.08);
+}
+
+.method .badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: var(--light-blue);
+  color: var(--blue);
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.method .ussd {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.client-summary {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  padding: 11px 13px;
+  margin-bottom: 14px;
+  font-size: 12.5px;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.client-summary strong {
+  color: var(--dark);
+}
+
+.payment-box {
+  background: linear-gradient(180deg, #eff6ff 0%, var(--light-blue) 100%);
+  border: 1.5px solid #90caf9;
+  border-radius: 14px;
+  padding: 20px 16px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.payment-label {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 800;
+  letter-spacing: 0.6px;
+}
+
+.payment-number {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--blue);
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+
+.payment-holder {
+  font-size: 14px;
+  color: var(--dark);
+}
+
+#payActionContainer {
+  display: none;
+  margin-top: 8px;
+  animation: fadeIn 0.25s ease;
+}
+
+.hint {
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+.status {
+  display: none;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.status.success {
+  display: block;
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.status.error {
+  display: block;
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+}
+
+.back {
+  display: block;
+  width: 100%;
+  border: none;
+  background: none;
+  color: var(--blue-mid);
+  font-weight: 700;
+  font-size: 13.5px;
+  text-decoration: underline;
+  margin-top: 18px;
+  cursor: pointer;
+  padding: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <div class="header">
+    <h1>EPEN CODE</h1>
+    <p>Portal de Pagamento Rápido</p>
+  </div>
+
+  <div class="content">
+
+    <!-- PASSO 1 -->
+    <div id="step1" class="step active">
+
+      <div class="info">
+        Adiciona o teu e-mail e número de telefone para continuar.
+      </div>
+
+      <div class="form-group">
+        <label for="userEmail">Seu E-mail</label>
+        <input type="email" id="userEmail"
+        placeholder="exemplo@email.com" autocomplete="email">
+      </div>
+
+      <div class="form-group">
+        <label for="userPhone">Número de Telemóvel</label>
+        <input type="tel" id="userPhone"
+        placeholder="Ex: 84 123 4567" autocomplete="tel">
+      </div>
+
+      <button id="btnContinue"
+      class="btn disabled" disabled>
+        CONTINUAR
+      </button>
+
+    </div>
+
+    <!-- PASSO 2 -->
+    <div id="step2" class="step">
+
+      <div class="info">
+        Escolhe a operadora que desejas utilizar:
+      </div>
+
+      <div class="methods">
+
+        <button type="button" class="method" onclick="selectMethod('MPESA')">
+          <span class="badge">Móvel</span>
+          M-PESA
+          <span class="ussd">*150#</span>
+        </button>
+
+        <button type="button" class="method" onclick="selectMethod('EMOLA')">
+          <span class="badge">Móvel</span>
+          E-MOLA
+          <span class="ussd">*898#</span>
+        </button>
+
+      </div>
+
+      <button type="button" class="back" onclick="goToStep(1)">
+        ← Voltar
+      </button>
+
+    </div>
+
+    <!-- PASSO 3 -->
+    <div id="step3" class="step">
+
+      <div class="info">
+        Copia o número da empresa. Assim que copiar, o botão avançar aparecerá na tela.
+      </div>
+
+      <div class="client-summary">
+        <div>Cliente: <strong id="summaryEmail">---</strong></div>
+        <div>Contacto: <strong id="summaryPhone">---</strong></div>
+      </div>
+
+      <div class="payment-box">
+
+        <div class="payment-label" id="methodTitle">
+          DESTINATÁRIO
+        </div>
+
+        <div class="payment-number" id="targetNumber">
+          ---
+        </div>
+
+        <div class="payment-holder">
+          Titular: <strong id="targetHolder">---</strong>
+        </div>
+
+      </div>
+
+      <button type="button" id="btnCopy" class="btn blue"
+      onclick="copyNumber()">
+        COPIAR NÚMERO
+      </button>
+
+      <div id="copyStatus" class="status"></div>
+
+      <div id="payActionContainer">
+
+        <button type="button" id="btnPayUssd" class="btn green" onclick="advancePayment()">
+          AVANÇAR
+        </button>
+
+        <p class="hint" id="ussdHint">
+          Ao tocar em avançar, o número será copiado novamente e o telefone abrirá para concluir o pagamento.
+        </p>
+
+      </div>
+
+      <button type="button" class="back" onclick="goToStep(2)">
+        ← Escolher outra operadora
+      </button>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+const paymentConfig = {
+  MPESA: {
+    label: "PAGAMENTO M-PESA",
+    number: "847154707",
+    holder: "carmenia",
+    code: "*150#",
+    uri: "tel:*150%23"
+  },
+
+  EMOLA: {
+    label: "PAGAMENTO E-MOLA",
+    number: "862734932",
+    holder: "arxiken",
+    code: "*898#",
+    uri: "tel:*898%23"
+  }
+};
+
+let currentMethod = null;
+
+const emailInput = document.getElementById("userEmail");
+const phoneInput = document.getElementById("userPhone");
+const btnContinue = document.getElementById("btnContinue");
+
+function validateStep1() {
+  const email = emailInput.value.trim();
+  const phone = phoneInput.value.replace(/\D/g, "");
+
+  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const validPhone = phone.length >= 9;
+
+  btnContinue.disabled = !(validEmail && validPhone);
+  btnContinue.classList.toggle("disabled", btnContinue.disabled);
+  btnContinue.classList.toggle("green", !btnContinue.disabled);
+}
+
+emailInput.addEventListener("input", validateStep1);
+phoneInput.addEventListener("input", validateStep1);
+
+btnContinue.addEventListener("click", function() {
+  if (!btnContinue.disabled) {
+    goToStep(2);
+  }
+});
+
+function goToStep(number) {
+  document.querySelectorAll(".step").forEach(step => {
+    step.classList.remove("active");
+  });
+
+  document.getElementById("step" + number).classList.add("active");
+}
+
+function selectMethod(method) {
+  currentMethod = paymentConfig[method];
+
+  document.getElementById("summaryEmail").textContent = emailInput.value.trim();
+  document.getElementById("summaryPhone").textContent = phoneInput.value.trim();
+
+  document.getElementById("methodTitle").textContent = currentMethod.label;
+  document.getElementById("targetNumber").textContent = currentMethod.number;
+  document.getElementById("targetHolder").textContent = currentMethod.holder;
+
+  document.getElementById("btnPayUssd").textContent =
+    "AVANÇAR (" + currentMethod.code + ")";
+
+  document.getElementById("ussdHint").textContent =
+    "Ao tocar em avançar, o número será copiado novamente e o telefone abrirá com " +
+    currentMethod.code +
+    ".";
+
+  resetCopy();
+  goToStep(3);
+}
+
+function resetCopy() {
+  const btn = document.getElementById("btnCopy");
+  btn.style.display = "block";
+  btn.disabled = false;
+  btn.textContent = "COPIAR NÚMERO";
+  btn.classList.remove("green");
+  btn.classList.add("blue");
+
+  document.getElementById("payActionContainer").style.display = "none";
+
+  const status = document.getElementById("copyStatus");
+  status.className = "status";
+  status.textContent = "";
+}
+
+async function copyNumber() {
+  if (!currentMethod) return;
+
+  const number = currentMethod.number;
+  const btn = document.getElementById("btnCopy");
+  const status = document.getElementById("copyStatus");
+
+  btn.disabled = true;
+
+  try {
+    await copyText(number);
+
+    btn.style.display = "none";
+
+    status.textContent = "Número copiado! Toca em AVANÇAR para continuar.";
+    status.className = "status success";
+
+    document.getElementById("payActionContainer").style.display = "block";
+  } catch (error) {
+    status.textContent = "Não foi possível copiar automaticamente. Podes copiar o número acima ou avançar.";
+    status.className = "status error";
+
+    btn.style.display = "none";
+    document.getElementById("payActionContainer").style.display = "block";
+  }
+
+  btn.disabled = false;
+}
+
+async function advancePayment() {
+  if (!currentMethod) return;
+
+  const status = document.getElementById("copyStatus");
+
+  try {
+    await copyText(currentMethod.number);
+    status.textContent = "Número copiado novamente! A abrir o telefone...";
+    status.className = "status success";
+  } catch (error) {
+    status.textContent = "A abrir o telefone...";
+    status.className = "status success";
+  }
+
+  window.location.href = currentMethod.uri;
+}
+
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return;
+    } catch (e) {
+      // Usa o método alternativo abaixo
+    }
+  }
+
+  const input = document.createElement("textarea");
+  input.value = text;
+  input.setAttribute("readonly", "");
+  input.style.position = "fixed";
+  input.style.top = "0";
+  input.style.left = "0";
+  input.style.opacity = "0";
+
+  document.body.appendChild(input);
+  input.focus();
+  input.select();
+  input.setSelectionRange(0, input.value.length);
+
+  const copied = document.execCommand("copy");
+  document.body.removeChild(input);
+
+  if (!copied) {
+    throw new Error("Falha na cópia");
+  }
+}
+</script>
+
+</body>
+</html>
